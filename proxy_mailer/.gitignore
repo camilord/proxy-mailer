@@ -20,3 +20,8 @@
 ###< symfony/asset-mapper ###
 
 /.env
+/.env.dev
+/.env.prod
+/.env.test
+/src/Mail
+/src/Mail/ProxyMailer.php

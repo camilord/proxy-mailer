@@ -53,7 +53,7 @@ class Mailbox extends BaseMail
      */
     public function add(
         string $recipient, string $subject, string $message,
-        string $cc = null, string $bcc = null
+        ?string $cc = null, ?string $bcc = null
     ) {
         $data = [
             'recipient' => $recipient,
@@ -105,9 +105,13 @@ class Mailbox extends BaseMail
      * @return int
      * @throws \Doctrine\DBAL\Exception
      */
-    public function set_attempts(int $mail_id, int $attempts): int {
+    public function set_attempts(
+        int $mail_id, int $attempts, 
+        ?string $error_message = null
+    ): int {
         return $this->getDb()->update('mailbox', [
-            'attempts' => $attempts
+            'attempts' => $attempts,
+            'last_error' => $error_message,
         ], [
             'id' => $mail_id
         ]);
@@ -118,7 +122,7 @@ class Mailbox extends BaseMail
      * @return mixed[]
      */
     public function get_unsent_mails(int $limit = 5) {
-        $q = "SELECT * FROM mailbox WHERE sent IS NULL 
+        $q = "SELECT * FROM mailbox WHERE `sent` IS NULL 
                 AND deleted IS NULL AND attempts < ? 
               LIMIT {$limit}";
         return $this->getDb()->fetchAllAssociative($q, [ self::MAX_ATTEMPTS ]);

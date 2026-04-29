@@ -22,6 +22,7 @@ final class Version20260426124150 extends AbstractMigration
         // this up() migration is auto-generated, please modify it to your needs
         $q = "CREATE TABLE `mailbox` (
                 `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                `account_id` int unsigned NOT NULL,
                 `hash_id` varchar(64) NOT NULL,
                 `recipient` varchar(250) NOT NULL,
                 `cc` varchar(250) DEFAULT NULL,

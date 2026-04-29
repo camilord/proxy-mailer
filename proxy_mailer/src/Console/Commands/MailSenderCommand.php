@@ -17,10 +17,12 @@ namespace App\Console\Commands;
 
 use App\Console\BaseCommand;
 use App\Console\CommandInterface;
+use App\Entity\Account;
 use App\Mailbox\Mailbox;
 use App\Utils\Mailer;
 use camilord\utilus\Data\ArrayUtilus;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -31,6 +33,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
  * Class MailSenderCommand
  * @package App\Console\Commands
  */
+#[AsCommand(name: 'app:mail_sender')]
 class MailSenderCommand extends BaseCommand implements CommandInterface
 {
     public function __construct(
@@ -68,14 +71,13 @@ class MailSenderCommand extends BaseCommand implements CommandInterface
     public function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-        echo "Executing C3.CAPTCHA Mail Sender:\n";
+        echo "Executing Proxy Mail Sender:\n";
         echo "===============================\n";
 
         // =========================
 
         $mailbox = new Mailbox($this->getEntityManager());
-        $mailer = new Mailer($this->getConfig());
-
+        
         /**
          * 5 emails to be sent per interval
          * recommended interval 2mins
@@ -84,9 +86,20 @@ class MailSenderCommand extends BaseCommand implements CommandInterface
 
         if (ArrayUtilus::haveData($emails))
         {
+            $repo = $this->getEntityManager()->getRepository(Account::class);
+
             echo "Sending email(s):\n";
             foreach($emails as $email)
             {
+                $account_id = (int)$email['account_id'];
+                $account = $repo->find($account_id);
+
+                if (!$account) {
+                    continue;
+                }
+
+                $mailer = new Mailer($account);
+
                 $mail_id = (int)$email['id'];
                 $recipient = $email['recipient'];
                 $subject = $email['subject'];
@@ -109,7 +122,8 @@ class MailSenderCommand extends BaseCommand implements CommandInterface
                     echo "\t -> Fail (attempt {$attempts})\n";
                     $mailbox->set_attempts($mail_id, $attempts);
                 }
-                break;
+                
+                unset($mailer);
             }
         } else {
             echo "\n\t No queued email(s)...\n";

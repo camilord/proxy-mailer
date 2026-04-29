@@ -14,6 +14,9 @@ class Account
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    private ?string $accountName = null;
+
+    #[ORM\Column(length: 255)]
     private ?string $email = null;
 
     #[ORM\Column(length: 255)]
@@ -77,7 +80,7 @@ class Account
 
     public function getPort(): int
     {
-        return $this->port ?? 25;
+        return $this->port ?? 465;
     }
 
     public function setPort(?string $port): static
@@ -119,6 +122,24 @@ class Account
     public function setDeleted(?\DateTime $deleted): static
     {
         $this->deleted = $deleted;
+
+        return $this;
+    }
+
+    /**
+     * Get the value of accountName
+     */
+    public function getAccountName(): string
+    {
+        return $this->accountName ?? $this->getEmail();
+    }
+
+    /**
+     * Set the value of accountName
+     */
+    public function setAccountName(?string $accountName): self
+    {
+        $this->accountName = $accountName;
 
         return $this;
     }

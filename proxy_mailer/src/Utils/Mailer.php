@@ -16,7 +16,7 @@
 namespace App\Utils;
 
 use App\Common\Constants;
-use App\Common\SystemConfig;
+use App\Entity\Account;
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\SMTP;
 use PHPMailer\PHPMailer\Exception;
@@ -31,10 +31,6 @@ class Mailer
      * @var PHPMailer
      */
     private $mailer;
-    /**
-     * @var SystemConfig
-     */
-    private $config;
 
     /**
      * @var string
@@ -43,11 +39,9 @@ class Mailer
 
     /**
      * Mailer constructor.
-     * @param SystemConfig $config
      */
-    public function __construct(SystemConfig $config)
+    public function __construct(private Account $account)
     {
-        $this->config = $config;
         $this->mailer = new PHPMailer(true);
     }
 
@@ -79,23 +73,26 @@ class Mailer
      * @return bool
      */
     public function send(
-        string $recipient, string $subject,
-        string $message_body, ?string $attachment = null,
-        ?string $cc = null, ?string $bcc = null
+        string $recipient, 
+        string $subject,
+        string $message_body, 
+        ?string $attachment = null,
+        ?string $cc = null, 
+        ?string $bcc = null
     ) {
         try {
             //Server settings
             $this->mailer->SMTPDebug = SMTP::DEBUG_OFF;                         //Enable verbose debug output
             $this->mailer->isSMTP();                                            //Send using SMTP
-            $this->mailer->Host       = $this->config->getSmtpHost();           //Set the SMTP server to send through - namecheap: business65.web-hosting.com
+            $this->mailer->Host       = $this->account->getHost();           //Set the SMTP server to send through - namecheap: business65.web-hosting.com
             $this->mailer->SMTPAuth   = true;                                   //Enable SMTP authentication
-            $this->mailer->Username   = $this->config->getSmtpEmail();          //SMTP username
-            $this->mailer->Password   = $this->config->getSmtpPassword();       //SMTP password
-            $this->mailer->SMTPSecure = $this->config->getSmtpEncryption();           //Enable TLS encryption; `PHPMailer::ENCRYPTION_SMTPS` encouraged
-            $this->mailer->Port       = $this->config->getSmtpPort();                                    //TCP port to connect to, use 465 for `PHPMailer::ENCRYPTION_SMTPS` above
+            $this->mailer->Username   = $this->account->getEmail();          //SMTP username
+            $this->mailer->Password   = $this->account->getPassword();       //SMTP password
+            $this->mailer->SMTPSecure = $this->account->getMode();           //Enable TLS encryption; `PHPMailer::ENCRYPTION_SMTPS` encouraged
+            $this->mailer->Port       = $this->account->getPort();                                    //TCP port to connect to, use 465 for `PHPMailer::ENCRYPTION_SMTPS` above
 
             //Recipients
-            $this->mailer->setFrom($this->config->getSmtpEmail(), Constants::ApplicationName);
+            $this->mailer->setFrom($this->account->getEmail());
             $this->mailer->addAddress($recipient);     //Add a recipient
             $this->mailer->addReplyTo(Constants::SupportEmailAddress, Constants::ApplicationName.' Support Team');
             if (filter_var($cc, FILTER_VALIDATE_EMAIL)) {
